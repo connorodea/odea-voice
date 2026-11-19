@@ -1,3 +1,80 @@
+# Odea Voice
+
+Personal voice-to-text across macOS apps, built on [Handy](https://github.com/cjpais/Handy).
+
+**Working name:** Odea Voice. **Base:** Handy v0.10.1, commit `aca8985190c3ad7f361d8a80cb30f179513ed690`.
+This is an owned derivative, not a Wispr Flow integration or a speech model trained from scratch.
+
+## Use it
+
+1. Open **Odea Voice** from your Applications folder.
+2. Allow **Microphone** and **Accessibility** when macOS asks.
+3. Select English (or your preferred languages) and download a local model. Start with the model the app recommends for your selected languages; Parakeet is a good option to evaluate for English.
+4. Put the cursor in a text field in ChatGPT, a browser, Notes, Mail, Slack, a code editor, or a terminal.
+5. **Hold Control + Option + Space**, speak, then release. A quick tap starts hands-free dictation; tap again to stop. **Escape** cancels.
+6. Review the inserted text before sending or running it.
+
+These are defaults; change them in General settings. Text insertion depends on app focus and Accessibility access. Password fields, protected controls, remote desktops, and some custom editors can reject simulated input; use History to copy a completed transcript manually. Literal compatibility with every field is not promised.
+
+## What is in this first version
+
+- A macOS menu-bar application and recording overlay.
+- Local speech recognition, voice activity detection, and filler-word cleanup inherited from Handy.
+- Editable vocabulary seeded with Juricratic, Preecursor, Connor O'Dea, LangGraph, FastAPI, Supabase, GitHub, GraphRAG, and MCP.
+- A dedicated app identity, model cache, settings, history, and logs.
+- Automatic submission is off. The normal dictation shortcut does not invoke an LLM.
+- Optional AI cleanup remains available in Advanced settings. Its initial provider is **Custom**, pointing to local Ollama at `http://localhost:11434/v1`; it stays off until you configure and enable it. No local LLM or cloud account is installed by this project.
+- Upstream self-updates are structurally disabled: no endpoint, native updater registration, or updater capabilities. Rebuild this repository to update your personal app.
+- History is retained until you choose a retention policy or remove entries. Voice recordings and transcripts can contain sensitive information and consume local disk space.
+
+## Build and install on Mac
+
+Requires macOS 13+, Xcode Command Line Tools, Rust, Bun, and CMake. This first build targets Apple Silicon; Intel is inherited upstream functionality and needs its own acceptance test. Sources and large build outputs should stay on the selected external development drive.
+
+```bash
+cd /path/to/odea-voice
+bash scripts/install-macos.sh
+```
+
+The script builds and signature-checks the app, installs it to `~/Applications/Odea Voice.app`, then opens it. It refuses to overwrite an existing app. Use `--build-only` to compile another version without changing the installed copy; use `--no-open` to install without launching. Set `ODEA_VOICE_APP_DIR` to use another installation directory.
+
+The local build uses ad-hoc signing. It is not a notarized public release. Grant permissions to the final installed app, not a temporary build location. A later rebuild can require macOS permission reauthorization; do not reset permissions for unrelated apps.
+
+## Storage and network
+
+- Identity: `com.connorodea.odeavoice`.
+- App data: `~/Library/Application Support/com.connorodea.odeavoice/`.
+- Model cache: `huggingface/` inside that app-data folder; this process overrides shared Hugging Face cache environment variables.
+- Ordinary dictation runs on-device after model downloads. Models require an initial network download; choosing a cloud postprocessing provider sends transcripts to that provider.
+- The speech pipeline and UI come from Handy and its dependencies. This fork preserves their license notices and attribution. The bundled catalog/model licenses remain applicable.
+
+## Verification
+
+```bash
+bun install --frozen-lockfile
+bun run lint
+bun run build
+bun run check:translations
+bun run test:keyboard
+bun test src/components/settings/history/clipboard.test.ts src/components/update-checker/portableInstaller.test.ts
+cd src-tauri
+cargo fmt -- --check
+cargo clippy --locked --all-targets
+cargo test --locked --lib
+```
+
+A successful build is separate from a microphone and text-insertion acceptance test. On the actual Mac, complete onboarding and try a short dictation in Notes, your browser, and your coding editor. Check cancellation, repeat dictation, focus changes, and History recovery. Never report those interactions as tested merely because unit tests passed.
+
+## Next development steps
+
+See [the personal build brief](docs/ODEA_VOICE_BRIEF.md) for scope, acceptance criteria, and the research behind this choice. Potential follow-up work includes app-specific writing profiles, selected-text rewrites, phrase snippets, and a signed updater. None of those future features are asserted as custom implementations here.
+
+## Upstream documentation
+
+The complete original README follows for reference. Its references to the Handy app, original install locations, release feed, and default shortcuts apply to upstream Handy. Use the Odea Voice instructions above for this derivative.
+
+---
+
 # Handy
 
 [![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)

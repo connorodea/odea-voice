@@ -1,11 +1,11 @@
 [package]
-name = "handy"
+name = "odea-voice"
 version = "0.10.1"
-description = "Handy"
-authors = ["cjpais"]
+description = "Odea Voice - personal local dictation built on Handy"
+authors = ["cjpais", "Connor O'Dea"]
 edition = "2021"
 license = "MIT"
-default-run = "handy"
+default-run = "odea-voice"
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
