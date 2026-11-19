@@ -5,6 +5,12 @@ use clap::Parser;
 use handy_app_lib::CliArgs;
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    if let Err(error) = handy_app_lib::personal_build::configure_model_cache() {
+        eprintln!("Could not configure Odea Voice model storage: {error}");
+        std::process::exit(1);
+    }
+
     // Let users pick GTK's display backend even inside the AppImage, whose
     // launch hook forces GDK_BACKEND=x11 over the user's own value (#1729,
     // #2034; hook workaround for tauri-apps/tauri#8541). Runs first so GTK
